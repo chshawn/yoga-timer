@@ -72,13 +72,13 @@ GitHub Pages gives you free HTTPS hosting — required for Wake Lock API and ser
 # 1. Push to GitHub
 git add .
 git commit -m "Initial commit"
-git push origin main
+git push origin master
 
 # 2. Enable GitHub Pages
-# GitHub → repo → Settings → Pages → Source: Deploy from branch → main / (root)
+# GitHub → repo → Settings → Pages → Source: Deploy from branch → master / (root)
 
 # 3. Your app is live at:
-# https://<your-username>.github.io/sivananda-yoga-timer/
+# https://chshawn.github.io/yoga-timer/
 ```
 
 ### 4. Add to iPhone home screen

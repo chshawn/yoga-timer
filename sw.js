@@ -8,18 +8,18 @@
  * force clients to download the new files.
  */
 
-const CACHE_NAME = 'yoga-timer-v1';
+const CACHE_NAME = 'yoga-timer-v2';
 
 const ASSETS_TO_CACHE = [
-  '/',
-  '/index.html',
-  '/css/styles.css',
-  '/js/data.js',
-  '/js/audio.js',
-  '/js/speech.js',
-  '/js/timer.js',
-  '/js/app.js',
-  '/manifest.json',
+  './',
+  './index.html',
+  './css/styles.css',
+  './js/data.js',
+  './js/audio.js',
+  './js/speech.js',
+  './js/timer.js',
+  './js/app.js',
+  './manifest.json',
 ];
 
 // ── Install: pre-cache all static assets ──────────────────
@@ -50,6 +50,8 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   // Only handle same-origin GET requests
   if (event.request.method !== 'GET') return;
+  // Local development: always hit the network so edits show up on reload
+  if (self.location.hostname === 'localhost') return;
 
   event.respondWith(
     caches.match(event.request).then(cached => {
