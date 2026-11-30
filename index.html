@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+
+  <!-- PWA / iOS home screen -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Yoga Timer">
+  <meta name="theme-color" content="#4A7D7F">
+  <link rel="manifest" href="manifest.json">
+
+  <title>Sivananda Yoga Timer</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     HEADER
+════════════════════════════════════════════════════════════ -->
+<div class="header">
+  <div class="header-icon">🧘</div>
+  <div>
+    <h1>Sivananda Yoga Timer</h1>
+    <p>12 Asanas · Customisable · Session Logging</p>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active"  onclick="switchTab('practice', this)">Practice</div>
+  <div class="tab"         onclick="switchTab('asanas',   this)">Asanas</div>
+  <div class="tab"         onclick="switchTab('settings', this)">Settings</div>
+  <div class="tab"         onclick="switchTab('log',      this)">Log</div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     TAB: PRACTICE
+════════════════════════════════════════════════════════════ -->
+<div id="tab-practice" class="screen active">
+
+  <!-- ── IDLE STATE ── -->
+  <div id="state-idle">
+    <div class="hero-card">
+      <div class="hero-label">Total session duration</div>
+      <div class="hero-time" id="hero-total">--:--</div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="v" id="hero-hold">--</div>
+          <div class="l">per asana</div>
+        </div>
+        <div class="hero-stat">
+          <div class="v" id="hero-break">--</div>
+          <div class="l">break time</div>
+        </div>
+        <div class="hero-stat">
+          <div class="v">12</div>
+          <div class="l">asanas</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="startSession()">Begin Practice</button>
+  </div>
+
+  <!-- ── ACTIVE STATE ── -->
+  <div id="state-active" class="hidden">
+    <div class="session-bar">
+      <span id="bar-elapsed">0:00 elapsed</span>
+      <span id="bar-left">-- remaining</span>
+    </div>
+
+    <div class="prog-track">
+      <div class="prog-fill" id="prog-fill" style="width:0%"></div>
+    </div>
+
+    <div class="dots" id="dots-row"></div>
+
+    <div class="card">
+      <div class="timer-card">
+        <div class="announce-tag hidden" id="announcing-tag">♫ Announcing next asana…</div>
+
+        <div class="phase-tag hold" id="phase-tag">HOLD</div>
+        <div class="asana-num"     id="asana-num">ASANA 1 OF 12</div>
+        <div class="asana-english" id="asana-english">Headstand</div>
+        <div class="asana-skt"     id="asana-skt">Sirsasana</div>
+
+        <!-- Circular ring countdown -->
+        <div class="ring-wrap">
+          <svg class="ring-svg" width="190" height="190" viewBox="0 0 190 190">
+            <circle class="ring-bg"   cx="95" cy="95" r="82"/>
+            <circle class="ring-fill hold" id="ring" cx="95" cy="95" r="82"
+              stroke-dasharray="515.2" stroke-dashoffset="0"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-count" id="ring-count">1:00</div>
+            <div class="ring-lbl"   id="ring-lbl">Hold</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary btn-sm" id="pause-btn" onclick="togglePause()">Pause</button>
+          <button class="btn btn-danger    btn-sm" id="end-btn"   onclick="confirmEnd()">End Session</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── COMPLETE STATE ── -->
+  <div id="state-complete" class="hidden">
+    <div class="complete-wrap">
+      <div class="complete-icon">🙏</div>
+      <div class="complete-h">Namaste</div>
+      <div class="complete-sub">Practice complete</div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div class="card-title">Session Summary</div>
+        <div class="complete-stat-row">
+          <span>Duration</span>
+          <strong id="c-duration">--</strong>
+        </div>
+        <div class="complete-stat-row">
+          <span>Asanas completed</span>
+          <strong id="c-asanas">--</strong>
+        </div>
+        <div class="complete-stat-row">
+          <span>Date &amp; time</span>
+          <strong id="c-date">--</strong>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="resetToIdle()">Start New Practice</button>
+  </div>
+
+</div><!-- /tab-practice -->
+
+<!-- ════════════════════════════════════════════════════════════
+     TAB: ASANAS
+════════════════════════════════════════════════════════════ -->
+<div id="tab-asanas" class="screen">
+  <div class="card">
+    <div class="card-body">
+      <div class="card-title">The 12 Sivananda Asanas</div>
+      <div id="asana-list"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body" style="padding-bottom:14px">
+      <p style="font-size:13px;color:var(--soft);line-height:1.7">
+        The Sivananda sequence was developed by Swami Sivananda and systematically
+        exercises every part of the body. The 12 basic asanas are practiced in the same
+        order each session, building strength, flexibility, and inner calm.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     TAB: SETTINGS
+════════════════════════════════════════════════════════════ -->
+<div id="tab-settings" class="screen">
+
+  <!-- Timing -->
+  <div class="card">
+    <div class="card-body">
+      <div class="card-title">Timing</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Hold Time</div>
+          <div class="setting-sub">Duration per asana</div>
+        </div>
+        <div class="stepper">
+          <button class="step-btn" onclick="adjust('holdTime', -15)">−</button>
+          <div class="step-val" id="sv-holdTime">60s</div>
+          <button class="step-btn" onclick="adjust('holdTime', +15)">+</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Break Time</div>
+          <div class="setting-sub">Rest between asanas</div>
+        </div>
+        <div class="stepper">
+          <button class="step-btn" onclick="adjust('breakTime', -5)">−</button>
+          <div class="step-val" id="sv-breakTime">30s</div>
+          <button class="step-btn" onclick="adjust('breakTime', +5)">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio -->
+  <div class="card">
+    <div class="card-body">
+      <div class="card-title">Audio</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Sound Cues</div>
+          <div class="setting-sub">Tibetan singing bowl strikes</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="tog-sound" onchange="set('soundOn', this.checked)">
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </label>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Ambient Music</div>
+          <div class="setting-sub">Meditative tanpura drone</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="tog-music" onchange="set('musicOn', this.checked)">
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </label>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Voice Announcements</div>
+          <div class="setting-sub">Read each asana name aloud</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="tog-voice" onchange="set('voiceOn', this.checked)">
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </label>
+      </div>
+      <div class="mt-sm">
+        <button class="btn btn-secondary" onclick="testBowl()" style="font-size:14px;padding:11px">
+          🎵 Test Bowl Sound
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install tip -->
+  <div class="card">
+    <div class="card-body">
+      <div class="card-title">Add to Home Screen</div>
+      <p style="font-size:13px;color:var(--soft);line-height:1.7">
+        To use as an iPhone app: open this page in <strong>Safari</strong>, tap the
+        <strong>Share</strong> button (⎙), then choose <strong>"Add to Home Screen"</strong>.
+        The app will appear on your home screen like a native app.
+      </p>
+    </div>
+  </div>
+
+</div><!-- /tab-settings -->
+
+<!-- ════════════════════════════════════════════════════════════
+     TAB: LOG
+════════════════════════════════════════════════════════════ -->
+<div id="tab-log" class="screen">
+  <div class="card">
+    <div class="card-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="card-title" style="margin:0">Session History</div>
+        <button class="btn btn-secondary btn-sm" onclick="clearLog()">Clear All</button>
+      </div>
+      <div id="log-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     SCRIPTS — load order matters (globals, no ES modules)
+     data.js → audio.js → speech.js → timer.js → app.js
+════════════════════════════════════════════════════════════ -->
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/timer.js"></script>
+<script src="js/app.js"></script>
+
+<!-- Register service worker for offline support -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+</script>
+
+</body>
+</html>
