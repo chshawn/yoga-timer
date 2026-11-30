@@ -84,7 +84,7 @@ function enterPhase(phase, asanaIdx) {
     ring.setAttribute('class', 'ring-fill hold');
     ring.style.strokeDashoffset = '0';
     document.getElementById('ring-count').textContent = '0:10';
-    announce('Practice starting in 10 seconds. Your first asana will be ' + ASANAS[0].en + '. ' + ASANAS[0].pron + '.');
+    say('ready');
 
   } else if (phase === 'announce') {
     ss.phaseDurMs = 2000; // 2-second lead-in while voice plays
@@ -96,7 +96,7 @@ function enterPhase(phase, asanaIdx) {
     document.getElementById('ring-count').textContent = fmtDur(S.holdTime);
     document.getElementById('ring-lbl').textContent   = 'Hold';
     playBowl();
-    announce('Asana ' + (asanaIdx + 1) + '. ' + ASANAS[asanaIdx].en + '. ' + ASANAS[asanaIdx].pron + '.');
+    say('asana-' + voiceNum(asanaIdx));
 
   } else if (phase === 'hold') {
     ss.phaseDurMs  = S.holdTime * 1000;
@@ -118,10 +118,9 @@ function enterPhase(phase, asanaIdx) {
     document.getElementById('ring-lbl').textContent   = 'Rest';
 
     // Announce next asana at the start of the break so the practitioner can prepare
-    const nextIdx  = asanaIdx + 1;
-    const nextName = nextIdx < 12 ? ASANAS[nextIdx].en + '. ' + ASANAS[nextIdx].pron : '';
+    const nextIdx = asanaIdx + 1;
     playBowl();
-    announce('Rest. Next: ' + nextName + '.');
+    if (nextIdx < ASANAS.length) say('next-' + voiceNum(nextIdx));
   }
 }
 
@@ -152,7 +151,7 @@ function tick() {
       if (phaseElapsedMs() >= ss.phaseDurMs / 2) {
         ss.sideChanged = true;
         playBowl();
-        announce('Change sides.');
+        say('change-sides');
       }
     }
 
@@ -160,9 +159,7 @@ function tick() {
     if (ss.phase === 'rest' && !ss.warned10 && remainingSec <= 10 && remainingSec > 0) {
       ss.warned10 = true;
       const nextIdx = ss.asanaIdx + 1;
-      if (nextIdx < 12) {
-        announce('10 seconds. Prepare for ' + ASANAS[nextIdx].en + '.');
-      }
+      if (nextIdx < ASANAS.length) say('prepare-' + voiceNum(nextIdx));
     }
 
     // Update session progress bar
@@ -229,7 +226,8 @@ function transition() {
  * is guaranteed to run even if enterPhase encounters an edge case.
  */
 function startSession() {
-  getCtx(); // unlock AudioContext on the user gesture
+  getCtx();       // unlock AudioContext on the user gesture
+  preloadVoice(); // fetch + decode voice clips while the countdown runs
 
   ss = {
     phase:          'ready',
@@ -257,7 +255,7 @@ function startSession() {
 
 /**
  * Toggles pause/resume.
- * On pause: records the wall-clock pause start time, stops drone and TTS.
+ * On pause: records the wall-clock pause start time, stops drone and voice.
  * On resume: accumulates the paused duration into phase and session offsets.
  */
 function togglePause() {
@@ -278,7 +276,7 @@ function togglePause() {
     ss.pauseStartMs = Date.now();
     document.getElementById('pause-btn').textContent = 'Resume';
     stopDrone();
-    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    stopVoice();
   }
 }
 
@@ -315,7 +313,7 @@ function finishSession(early) {
   masterIv = null;
   stopDrone();
   stopKeepAlive();
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  stopVoice();
 
   const asanasDone = early ? ss.asanaIdx + 1 : 12;
   const durSec     = Math.floor(sessionElapsedMs() / 1000);
@@ -332,7 +330,7 @@ function finishSession(early) {
 
   if (!early) {
     playBowl();
-    setTimeout(() => announce('Namaste. Practice complete. Well done.'), 800);
+    setTimeout(() => say('complete'), 800);
   }
 }
 

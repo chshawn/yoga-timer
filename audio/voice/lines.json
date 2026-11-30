@@ -1,0 +1,187 @@
+{
+  "ready": {
+    "text": "Practice starting in ten seconds. Your first asana will be Headstand. Shirshasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "change-sides": {
+    "text": "Change sides.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "complete": {
+    "text": "Namaste. Practice complete. Well done.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "asana-01": {
+    "text": "Asana 1. Headstand. Shirshasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "asana-02": {
+    "text": "Asana 2. Shoulderstand. Sarvangasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "next-02": {
+    "text": "Rest. Next: Shoulderstand. Sarvangasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "prepare-02": {
+    "text": "Ten seconds. Prepare for Shoulderstand.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "asana-03": {
+    "text": "Asana 3. Plow Pose. Halasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "next-03": {
+    "text": "Rest. Next: Plow Pose. Halasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "prepare-03": {
+    "text": "Ten seconds. Prepare for Plow Pose.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "asana-04": {
+    "text": "Asana 4. Fish Pose. Matsyasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "next-04": {
+    "text": "Rest. Next: Fish Pose. Matsyasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "prepare-04": {
+    "text": "Ten seconds. Prepare for Fish Pose.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "asana-05": {
+    "text": "Asana 5. Seated Forward Bend. Paschimottanasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "next-05": {
+    "text": "Rest. Next: Seated Forward Bend. Paschimottanasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "prepare-05": {
+    "text": "Ten seconds. Prepare for Seated Forward Bend.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "asana-06": {
+    "text": "Asana 6. Cobra Pose. Bhujangasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "next-06": {
+    "text": "Rest. Next: Cobra Pose. Bhujangasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "prepare-06": {
+    "text": "Ten seconds. Prepare for Cobra Pose.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "asana-07": {
+    "text": "Asana 7. Locust Pose. Shalabhasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "next-07": {
+    "text": "Rest. Next: Locust Pose. Shalabhasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "prepare-07": {
+    "text": "Ten seconds. Prepare for Locust Pose.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "asana-08": {
+    "text": "Asana 8. Bow Pose. Dhanurasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "next-08": {
+    "text": "Rest. Next: Bow Pose. Dhanurasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "prepare-08": {
+    "text": "Ten seconds. Prepare for Bow Pose.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "asana-09": {
+    "text": "Asana 9. Half Spinal Twist. Ardha Matsyendrasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "next-09": {
+    "text": "Rest. Next: Half Spinal Twist. Ardha Matsyendrasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "prepare-09": {
+    "text": "Ten seconds. Prepare for Half Spinal Twist.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "asana-10": {
+    "text": "Asana 10. Bound Angle Pose. Baddha Konasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "next-10": {
+    "text": "Rest. Next: Bound Angle Pose. Baddha Konasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "prepare-10": {
+    "text": "Ten seconds. Prepare for Bound Angle Pose.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "asana-11": {
+    "text": "Asana 11. Standing Forward Bend. Pada Hastasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "next-11": {
+    "text": "Rest. Next: Standing Forward Bend. Pada Hastasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "prepare-11": {
+    "text": "Ten seconds. Prepare for Standing Forward Bend.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "asana-12": {
+    "text": "Asana 12. Triangle Pose. Trikonasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "next-12": {
+    "text": "Rest. Next: Triangle Pose. Trikonasana.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  },
+  "prepare-12": {
+    "text": "Ten seconds. Prepare for Triangle Pose.",
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-8%"
+  }
+}

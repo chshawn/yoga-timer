@@ -8,7 +8,11 @@
  * force clients to download the new files.
  */
 
-const CACHE_NAME = 'yoga-timer-v2';
+const CACHE_NAME = 'yoga-timer-v3';
+
+// VOICE_LINES (the list of pre-recorded voice clips) lives in data.js
+importScripts('./js/data.js');
+const VOICE_CLIPS = Object.keys(VOICE_LINES).map(id => './audio/voice/' + id + '.mp3');
 
 const ASSETS_TO_CACHE = [
   './',
@@ -20,6 +24,7 @@ const ASSETS_TO_CACHE = [
   './js/timer.js',
   './js/app.js',
   './manifest.json',
+  ...VOICE_CLIPS,
 ];
 
 // ── Install: pre-cache all static assets ──────────────────

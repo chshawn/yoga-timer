@@ -1,55 +1,122 @@
 'use strict';
 
 // ────────────────────────────────────────────────────────────
-// SPEECH (Text-to-Speech)
+// SPEECH (voice announcements)
 //
-// Uses the Web Speech API (SpeechSynthesis) to announce asana names,
-// phase transitions, and cues during a session.
+// Primary: pre-recorded neural-voice clips (audio/voice/<id>.mp3), one per
+// entry in VOICE_LINES (data.js). They're decoded into the shared Web Audio
+// context (audio.js) and played from there, so they sound the same on every
+// device, work offline, and keep playing alongside the drone when the
+// screen locks.
+//
+// Fallback: if a clip can't be loaded or decoded, the same text is spoken
+// with the device's built-in Web Speech voice.
 //
 // Key design decisions:
-//   • Fire-and-forget — announce() never awaits completion. The timer runs
-//     on its own setInterval clock; TTS is purely informational and must
-//     never block phase transitions.
-//   • Voice caching — getVoices() is expensive and async on iOS. We pick
-//     the best available voice once and cache it in _cachedVoice.
-//   • Priority tiers — we prefer natural-sounding female English voices
-//     (Samantha Enhanced on iOS, Serena on macOS, etc.) over the robotic
-//     system default.
-//   • The cache is cleared on onvoiceschanged so a late-loading enhanced
-//     voice (iOS downloads them on demand) will be picked up automatically.
+//   • Fire-and-forget — say() never blocks. The timer runs on its own
+//     setInterval clock; voice is purely informational and must never hold
+//     up phase transitions.
+//   • A newer say() call cuts off the previous clip, like the old
+//     speechSynthesis.cancel() behaviour.
+//   • Clips are preloaded at session start (inside the Begin tap, so the
+//     AudioContext is allowed to run on iOS).
 // ────────────────────────────────────────────────────────────
+
+const VOICE_DIR = 'audio/voice/';
+
+const _voiceBufs = {};   // clip id → Promise<AudioBuffer>
+let   _voiceSrc  = null; // currently playing AudioBufferSourceNode
+let   _voiceSeq  = 0;    // increments on every say(); stale loads are dropped
+
+/** Fetches and decodes one clip (memoised; a failed load is retried next time). */
+function loadVoiceClip(id) {
+  if (!_voiceBufs[id]) {
+    _voiceBufs[id] = fetch(VOICE_DIR + id + '.mp3')
+      .then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.arrayBuffer();
+      })
+      // Callback form of decodeAudioData for older Safari
+      .then(bytes => new Promise((res, rej) => getCtx().decodeAudioData(bytes, res, rej)))
+      .catch(e => {
+        delete _voiceBufs[id];
+        throw e;
+      });
+  }
+  return _voiceBufs[id];
+}
+
+/** Starts loading every clip in the background. Call from a user gesture. */
+function preloadVoice() {
+  if (!S.voiceOn) return;
+  Object.keys(VOICE_LINES).forEach(id => loadVoiceClip(id).catch(() => {}));
+}
+
+/** Stops whatever is currently being spoken (clip or fallback TTS). */
+function stopVoice() {
+  _voiceSeq++;
+  if (_voiceSrc) {
+    try { _voiceSrc.stop(); } catch (e) {}
+    _voiceSrc = null;
+  }
+  if ('speechSynthesis' in window) {
+    try { speechSynthesis.cancel(); } catch (e) {}
+  }
+}
+
+/**
+ * Speaks the line with the given clip id (a key of VOICE_LINES).
+ * Silently does nothing if voice is turned off. Never throws.
+ *
+ * @param {string} id — e.g. 'asana-03', 'next-04', 'change-sides'
+ */
+function say(id) {
+  if (!S.voiceOn || !(id in VOICE_LINES)) return;
+  stopVoice();
+  const seq = _voiceSeq;
+
+  loadVoiceClip(id)
+    .then(buf => {
+      if (seq !== _voiceSeq) return; // a newer line has started since
+      const ctx = getCtx();
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.onended = () => { if (_voiceSrc === src) _voiceSrc = null; };
+      src.start();
+      _voiceSrc = src;
+    })
+    .catch(e => {
+      if (seq !== _voiceSeq) return;
+      console.warn('Voice clip "' + id + '" unavailable, using device voice:', e);
+      speakText(VOICE_LINES[id]);
+    });
+}
+
+// ── Fallback: device text-to-speech ───────────────────────
 
 let _cachedVoice = null;
 
 /**
- * Returns the best available TTS voice from a 10-tier priority list.
- * Returns null if voices haven't loaded yet — the next announce() call
- * will retry automatically (no cache stored on failure).
+ * Picks the most natural device voice available. Indian-English voices
+ * come first because they pronounce the Sanskrit names best; then the
+ * high-quality Premium/Enhanced voices iOS and macOS can download.
+ * Returns null if voices haven't loaded yet (retried on the next call).
  */
 function pickVoice() {
   if (_cachedVoice) return _cachedVoice;
 
   const voices = speechSynthesis.getVoices();
-  if (!voices.length) return null; // not loaded yet — will retry next call
+  if (!voices.length) return null;
 
-  // Priority tiers: best-quality soothing female English voices first.
-  //
-  // iOS ships "Samantha (Enhanced)" when the voice is downloaded via
-  // Settings → Accessibility → Spoken Content → Voices → English.
-  // macOS has "Samantha" (standard quality).
-  // Other pleasant options: Serena (en-GB premium), Karen (en-AU premium),
-  // Moira (en-IE premium), Fiona (en-Scotland).
+  const en = v => v.lang.replace('_', '-').startsWith('en');
   const tiers = [
-    v => v.lang.startsWith('en') && /enhanced|premium/i.test(v.name) && /samantha|serena|karen|moira|fiona/i.test(v.name),
-    v => v.lang.startsWith('en') && /enhanced|premium/i.test(v.name),
-    v => /samantha/i.test(v.name)  && v.lang.startsWith('en'),
-    v => /serena/i.test(v.name)    && v.lang.startsWith('en'),
-    v => /karen/i.test(v.name)     && v.lang.startsWith('en'),
-    v => /moira/i.test(v.name)     && v.lang.startsWith('en'),
-    v => /fiona/i.test(v.name)     && v.lang.startsWith('en'),
-    v => /victoria|susan|allison|ava/i.test(v.name) && v.lang.startsWith('en'),
+    v => /^en.IN/i.test(v.lang) && /premium|enhanced/i.test(v.name),
+    v => en(v) && /premium|enhanced/i.test(v.name),
+    v => /^en.IN/i.test(v.lang),
+    v => en(v) && /samantha|serena|karen|moira|fiona|ava|zoe/i.test(v.name),
     v => v.lang === 'en-US' && v.localService,
-    v => v.lang.startsWith('en'),
+    v => en(v),
   ];
 
   for (const test of tiers) {
@@ -59,30 +126,22 @@ function pickVoice() {
   return null;
 }
 
-/**
- * Speaks `text` immediately, cancelling any in-progress utterance.
- * Safe to call at any time — if speech is unavailable or voiceOn is off,
- * it silently returns. Never throws.
- *
- * @param {string} text — the string to speak
- */
-function announce(text) {
+/** Speaks arbitrary text with the device voice (fallback only). */
+function speakText(text) {
   if (!S.voiceOn || !('speechSynthesis' in window)) return;
   try {
     speechSynthesis.cancel();
-    const u    = new SpeechSynthesisUtterance(text);
-    u.rate     = 0.80;  // calm, unhurried pace
-    u.pitch    = 1.05;  // slightly warm/feminine tone
-    u.volume   = 1.0;
-    const v    = pickVoice();
+    const u  = new SpeechSynthesisUtterance(text);
+    u.rate   = 0.9;   // slightly unhurried; much slower sounds robotic
+    u.pitch  = 1.0;   // altered pitch also makes voices sound synthetic
+    u.volume = 1.0;
+    const v  = pickVoice();
     if (v) u.voice = v;
     speechSynthesis.speak(u);
   } catch (e) {}
 }
 
-// Pre-warm the voice list as early as possible.
-// onvoiceschanged fires when async voice loading completes; we clear the
-// cache so the next announce() re-picks with the full (possibly richer) list.
+// Pre-warm the device voice list; re-pick when late-loading voices arrive.
 if ('speechSynthesis' in window) {
   speechSynthesis.getVoices();
   speechSynthesis.onvoiceschanged = () => {

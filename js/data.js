@@ -4,6 +4,13 @@
 // ASANAS DATA
 // The 12 Sivananda asanas in sequence order.
 //
+// Fields:
+//   en / sk      — English and Sanskrit names shown in the UI
+//   pron         — how the voice should say the Sanskrit name. Written as a
+//                  plain word (no hyphens) so the neural voice reads it
+//                  smoothly; tweak the spelling here if a name sounds off,
+//                  then regenerate the clips (see tools/generate-voice.js).
+//
 // Metadata flags:
 //   bilateral    — asana has left/right sides; timer fires "Change sides" at midpoint
 //   noBreakAfter — skip rest break after this asana (flow directly to next announce phase)
@@ -13,79 +20,111 @@ const ASANAS = [
   {
     en:   'Headstand',
     sk:   'Sirsasana',
-    pron: 'Sheer-sha-sah-nah',
+    pron: 'Shirshasana',
     desc: 'King of all asanas. Reverses circulation, strengthens the core and shoulders.',
   },
   {
     en:          'Shoulderstand',
     sk:          'Sarvangasana',
-    pron:        'Sar-vahn-gah-sah-nah',
+    pron:        'Sarvangasana',
     desc:        'Queen of asanas. Stimulates the thyroid, relieves fatigue and anxiety.',
     noBreakAfter: true,  // flows directly into Plow Pose
   },
   {
     en:   'Plow Pose',
     sk:   'Halasana',
-    pron: 'Hah-lah-sah-nah',
+    pron: 'Halasana',
     desc: 'Flows directly from Shoulderstand. Deepens the spinal stretch.',
   },
   {
     en:   'Fish Pose',
     sk:   'Matsyasana',
-    pron: 'Maht-syah-sah-nah',
+    pron: 'Matsyasana',
     desc: 'Counterpose to the shoulderstand. Opens the chest and throat.',
   },
   {
     en:   'Seated Forward Bend',
     sk:   'Paschimottanasana',
-    pron: 'Pash-chi-moh-tah-nah-sah-nah',
+    pron: 'Paschimottanasana',
     desc: 'Stretches the entire back body and quietens the mind.',
   },
   {
     en:   'Cobra Pose',
     sk:   'Bhujangasana',
-    pron: 'Boo-jung-gah-sah-nah',
+    pron: 'Bhujangasana',
     desc: 'Strengthens the spine and opens the lungs and heart.',
   },
   {
     en:   'Locust Pose',
     sk:   'Shalabhasana',
-    pron: 'Shah-lah-bah-sah-nah',
+    pron: 'Shalabhasana',
     desc: 'Builds lower-back, glute, and leg strength.',
   },
   {
     en:   'Bow Pose',
     sk:   'Dhanurasana',
-    pron: 'Dah-noo-rah-sah-nah',
+    pron: 'Dhanurasana',
     desc: 'Full-body backbend that stimulates the digestive system.',
   },
   {
     en:       'Half Spinal Twist',
     sk:       'Ardha Matsyendrasana',
-    pron:     'Ar-dha Maht-syen-drah-sah-nah',
+    pron:     'Ardha Matsyendrasana',
     desc:     'Increases spinal rotation. Hold each side equally.',
     bilateral: true,
   },
   {
-    en:   'Crow Pose',
-    sk:   'Kakasana',
-    pron: 'Kah-kah-sah-nah',
-    desc: 'Builds wrist, arm, and core strength; develops balance and focus.',
+    en:   'Bound Angle Pose',
+    sk:   'Baddha Konasana',
+    pron: 'Baddha Konasana',
+    desc: 'Opens the hips and groin, stretches the inner thighs, and calms the mind.',
   },
   {
     en:   'Standing Forward Bend',
     sk:   'Padahasthasana',
-    pron: 'Pah-dah-hahs-tah-sah-nah',
+    pron: 'Pada Hastasana',
     desc: 'Stretches the hamstrings, calves, and full back of the body.',
   },
   {
     en:       'Triangle Pose',
     sk:       'Trikonasana',
-    pron:     'Tree-koh-nah-sah-nah',
+    pron:     'Trikonasana',
     desc:     'Strengthens the legs and opens the hips. Hold each side equally.',
     bilateral: true,
   },
 ];
+
+// ────────────────────────────────────────────────────────────
+// VOICE LINES
+// Every sentence the app speaks, keyed by clip id. Each id has a
+// pre-recorded clip at audio/voice/<id>.mp3, generated from this text by
+// tools/generate-voice.js. If a clip can't load, the app falls back to
+// the device's built-in text-to-speech with the same text.
+//
+// Also loaded by sw.js (via importScripts) to pre-cache the clips offline,
+// so keep this file free of DOM access.
+// ────────────────────────────────────────────────────────────
+const VOICE_LINES = (() => {
+  const lines = {
+    'ready':        `Practice starting in ten seconds. Your first asana will be ${ASANAS[0].en}. ${ASANAS[0].pron}.`,
+    'change-sides': 'Change sides.',
+    'complete':     'Namaste. Practice complete. Well done.',
+  };
+  ASANAS.forEach((a, i) => {
+    const n = voiceNum(i);
+    lines['asana-' + n] = `Asana ${i + 1}. ${a.en}. ${a.pron}.`;
+    if (i > 0) {
+      lines['next-' + n]    = `Rest. Next: ${a.en}. ${a.pron}.`;   // start of the break before it
+      lines['prepare-' + n] = `Ten seconds. Prepare for ${a.en}.`; // 10s before that break ends
+    }
+  });
+  return lines;
+})();
+
+/** Zero-padded 1-based clip number for an asana index (0 → "01"). */
+function voiceNum(idx) {
+  return String(idx + 1).padStart(2, '0');
+}
 
 // ────────────────────────────────────────────────────────────
 // SETTINGS

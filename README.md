@@ -8,7 +8,7 @@ A Progressive Web App (PWA) for guided Sivananda yoga practice. Cycles through t
 - **Customisable timing** — hold time (15s–10min, step 15s) and break time (5s–5min, step 5s)
 - **Tibetan singing bowl** cues at phase transitions (synthesised via Web Audio API)
 - **Ambient tanpura drone** during practice
-- **Voice announcements** (Sanskrit phonetic pronunciation, natural female voice)
+- **Voice announcements** — pre-recorded neural voice (Microsoft "Neerja", Indian English) for natural Sanskrit pronunciation; works offline, falls back to the device voice
 - **10-second get-ready countdown** before the first asana
 - **Next asana announced** at the start of each break
 - **10-second warning** before each break ends
@@ -25,12 +25,15 @@ sivananda-yoga-timer/
 ├── index.html          Main HTML — references all external files
 ├── manifest.json       PWA manifest (icons, theme colour, display mode)
 ├── sw.js               Service worker — offline caching (cache-first)
+├── audio/voice/        Pre-recorded voice clips (<id>.mp3) + lines.json record
+├── tools/
+│   └── generate-voice.js  Renders VOICE_LINES to audio/voice/ via edge-tts
 ├── css/
 │   └── styles.css      All app styles (CSS variables, layout, components)
 ├── js/
-│   ├── data.js         ASANAS array, DEFAULTS, S settings object, format helpers
+│   ├── data.js         ASANAS array, VOICE_LINES, DEFAULTS, S settings, format helpers
 │   ├── audio.js        Web Audio API — bowl, tanpura drone, screen keep-alive
-│   ├── speech.js       Web Speech API — voice selection, announce()
+│   ├── speech.js       Voice clip playback (say()), device-voice fallback
 │   ├── timer.js        State machine — tick, phases, transitions, session controls
 │   └── app.js          UI helpers, settings, session log, renderAsanas, init
 └── icons/              App icons (create 192×192 and 512×512 PNG — see below)
@@ -101,7 +104,18 @@ Claude Code can help you:
 - Add new phases or modify the state machine in `js/timer.js`
 - Extend the UI or add new settings in `js/app.js` and `css/styles.css`
 
-When deploying updates, bump `CACHE_NAME` in `sw.js` (e.g. `yoga-timer-v2`) so users receive the new cached assets.
+### Changing what the voice says
+
+Every spoken line is built in `VOICE_LINES` in `js/data.js` from each asana's `en` and `pron` fields. To fix a pronunciation, change the asana's `pron` spelling (plain words, no hyphens), then regenerate the clips:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install edge-tts   # once
+node tools/generate-voice.js                              # re-renders only changed lines
+```
+
+To audition clips, open `http://localhost:8080/tools/voice-preview.html` with the local server running. Try a different voice with `VOICE=en-IN-NeerjaExpressiveNeural node tools/generate-voice.js --all` (list voices with `.venv/bin/edge-tts --list-voices`).
+
+When deploying updates, bump `CACHE_NAME` in `sw.js` (e.g. `yoga-timer-v4`) so users receive the new cached assets.
 
 ## Technical Notes
 

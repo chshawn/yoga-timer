@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice clip preview</title>
+<style>
+  body { font: 15px/1.4 -apple-system, system-ui, sans-serif; background: #F5F1EB; color: #2c3e3f; max-width: 760px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.hint { margin: 0 0 20px; color: #5b6b6c; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #e2dbd0; }
+  button { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #4A7D7F; color: #fff; font-size: 14px; cursor: pointer; }
+  button:hover { background: #3b6668; }
+  code { flex: none; width: 96px; color: #5b6b6c; font-size: 12px; }
+  .missing { color: #c0392b; }
+  #all { width: auto; border-radius: 18px; padding: 0 16px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<h1>Voice clip preview</h1>
+<p class="hint">Every line the app speaks. To change a pronunciation, edit the asana's <code style="width:auto">pron</code> in js/data.js and run <code style="width:auto">node tools/generate-voice.js</code>.</p>
+<button id="all">▶ Play all</button>
+<div id="list"></div>
+
+<script src="../js/data.js"></script>
+<script>
+  const audio = new Audio();
+  const ids = Object.keys(VOICE_LINES);
+  let queue = [];
+
+  function play(id) {
+    audio.src = '../audio/voice/' + id + '.mp3';
+    audio.play();
+  }
+
+  audio.addEventListener('ended', () => { if (queue.length) play(queue.shift()); });
+  audio.addEventListener('error', () => {
+    const row = document.querySelector(`[data-id="${CSS.escape(audio.src.split('/').pop().replace('.mp3', ''))}"]`);
+    if (row) row.classList.add('missing');
+    if (queue.length) play(queue.shift());
+  });
+
+  document.getElementById('all').onclick = () => { queue = ids.slice(1); play(ids[0]); };
+
+  const list = document.getElementById('list');
+  ids.forEach(id => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.dataset.id = id;
+    const btn = document.createElement('button');
+    btn.textContent = '▶';
+    btn.title = 'Play ' + id;
+    btn.onclick = () => { queue = []; play(id); };
+    const code = document.createElement('code');
+    code.textContent = id;
+    const text = document.createElement('span');
+    text.textContent = VOICE_LINES[id];
+    row.append(btn, code, text);
+    list.append(row);
+  });
+</script>
+</body>
+</html>
